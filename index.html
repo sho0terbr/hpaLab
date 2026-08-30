@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>HPA Calibrator - GATE TITAN II & Polarstar F2</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,30 +23,37 @@
         </div>
       </div>
       <div class="header-actions">
-        <button id="btn-load-demo" class="btn btn-outline" title="Preencher com dados de exemplo para testar">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-          Carregar Exemplo
+        <button id="btn-load-demo" class="btn btn-outline btn-mobile-action" title="Preencher com dados de exemplo para testar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          <span>Exemplo</span>
         </button>
-        <button id="btn-export-json" class="btn btn-outline" title="Salvar arquivo de backup dos dados">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-          Exportar JSON
+        <button id="btn-export-json" class="btn btn-outline btn-mobile-action" title="Salvar arquivo de backup dos dados">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>Exportar</span>
         </button>
-        <button id="btn-reset-data" class="btn btn-danger" title="Limpar todos os dados digitados">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-          Limpar
+        <button id="btn-reset-data" class="btn btn-danger btn-mobile-action" title="Limpar todos os dados digitados">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          <span>Limpar</span>
         </button>
       </div>
     </div>
 
-    <!-- Barra de Parâmetros Rápidos do Setup -->
-    <div class="setup-bar">
-      <div class="setup-grid">
+    <!-- Barra de Parâmetros Rápidos do Setup (Com suporte a alternância no celular) -->
+    <div class="setup-bar" id="setup-bar">
+      <div class="setup-bar-header">
+        <span class="setup-bar-title">⚙️ Parâmetros da Réplica & Regulador</span>
+        <button id="btn-toggle-setup" class="btn-toggle-setup" type="button" aria-expanded="true">
+          <span id="setup-toggle-text">Ocultar</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+      </div>
+      <div class="setup-grid" id="setup-grid">
         <div class="setup-item">
           <label for="setup-replica">Réplica / Modelo:</label>
           <input type="text" id="setup-replica" placeholder="Ex: M4 VFC Avalon / F2" value="M4 Polarstar F2">
         </div>
         <div class="setup-item">
-          <label for="setup-bb-weight">Peso da BB (gramas):</label>
+          <label for="setup-bb-weight">Peso da BB:</label>
           <select id="setup-bb-weight">
             <option value="0.20">0.20 g</option>
             <option value="0.25">0.25 g</option>
@@ -58,16 +65,16 @@
           </select>
         </div>
         <div class="setup-item">
-          <label for="setup-pressure">Pressão do Regulador (PSI):</label>
-          <input type="number" id="setup-pressure" placeholder="Ex: 85" value="85" min="40" max="150">
+          <label for="setup-pressure">Pressão (PSI):</label>
+          <input type="number" id="setup-pressure" inputmode="numeric" placeholder="Ex: 85" value="85" min="40" max="150">
         </div>
         <div class="setup-item">
-          <label for="setup-barrel">Cano Interno (mm / Ø):</label>
+          <label for="setup-barrel">Cano Interno:</label>
           <input type="text" id="setup-barrel" placeholder="Ex: 363mm 6.03" value="363mm 6.03">
         </div>
         <div class="setup-item">
-          <label for="setup-target-fps">Meta de Velocidade (FPS):</label>
-          <input type="number" id="setup-target-fps" placeholder="Ex: 390" value="390" min="200" max="600">
+          <label for="setup-target-fps">Meta (FPS):</label>
+          <input type="number" id="setup-target-fps" inputmode="numeric" placeholder="Ex: 390" value="390" min="200" max="600">
         </div>
       </div>
     </div>

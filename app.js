@@ -1,6 +1,6 @@
 /**
  * HPA CALIBRATOR - GATE TITAN II & POLARSTAR F2
- * Application Core Logic, Math, LocalStorage & Chart.js Integration
+ * Application Core Logic, Math, LocalStorage, Touch/Mobile & Chart.js Integration
  */
 
 // Estado da Aplicação
@@ -31,6 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadFromLocalStorage();
   bindSetupInputs();
   bindActionButtons();
+  bindMobileSetupToggle();
   initCharts();
   renderAllTables();
   updateAllCalculations();
@@ -54,11 +55,33 @@ function initTabs() {
       const targetPane = document.getElementById(targetId);
       if (targetPane) targetPane.classList.add("active");
 
+      // Auto-scroll da barra de abas no mobile para manter a aba ativa visível
+      btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+
       // Atualizar layout dos gráficos quando a aba for exibida
       if (targetId === "tab-etapa1" && chartStage1) chartStage1.resize();
       if (targetId === "tab-etapa2" && chartStage2) chartStage2.resize();
       if (targetId === "tab-resumo") updateSummaryTab();
     });
+  });
+}
+
+// ========================================================
+// CONTROLE DE EXPANSÃO DO SETUP EM DISPOSITIVOS MÓVEIS
+// ========================================================
+function bindMobileSetupToggle() {
+  const toggleBtn = document.getElementById("btn-toggle-setup");
+  const setupGrid = document.getElementById("setup-grid");
+  const toggleText = document.getElementById("setup-toggle-text");
+
+  if (!toggleBtn || !setupGrid) return;
+
+  toggleBtn.addEventListener("click", () => {
+    const isCollapsed = setupGrid.classList.toggle("collapsed");
+    toggleBtn.setAttribute("aria-expanded", !isCollapsed);
+    if (toggleText) {
+      toggleText.textContent = isCollapsed ? "Mostrar" : "Ocultar";
+    }
   });
 }
 
@@ -233,7 +256,7 @@ function calculateStats(shotsArray, bbWeightGrams) {
 }
 
 // ========================================================
-// RENDERIZAÇÃO DAS TABELAS
+// RENDERIZAÇÃO DAS TABELAS (COM SUPORTE A TOUCH & KEYPAD)
 // ========================================================
 
 // ETAPA 1: MAIN VALVE TIME
@@ -248,12 +271,12 @@ function renderTableStage1() {
 
     tr.innerHTML = `
       <td>
-        <input type="number" value="${row.time}" min="1" max="50" step="1" 
+        <input type="number" inputmode="numeric" value="${row.time}" min="1" max="50" step="1" 
           onchange="updateStage1Row(${idx}, 'time', this.value)">
       </td>
       ${[0, 1, 2, 3, 4].map(sIdx => `
         <td>
-          <input type="number" placeholder="FPS" value="${row.shots[sIdx] || ''}" min="50" max="700" step="0.1"
+          <input type="number" inputmode="decimal" placeholder="FPS" value="${row.shots[sIdx] || ''}" min="50" max="700" step="0.1"
             onchange="updateStage1Shot(${idx}, ${sIdx}, this.value)">
         </td>
       `).join("")}
@@ -268,7 +291,7 @@ function renderTableStage1() {
       </td>
       <td style="text-align:center;">
         <button class="btn-delete-row" title="Excluir Linha" onclick="deleteRowStage1(${idx})">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </td>
     `;
@@ -321,12 +344,12 @@ function renderTableStage2() {
 
     tr.innerHTML = `
       <td>
-        <input type="number" value="${row.pause}" min="1" max="25" step="1" 
+        <input type="number" inputmode="numeric" value="${row.pause}" min="1" max="25" step="1" 
           onchange="updateStage2Row(${idx}, 'pause', this.value)">
       </td>
       ${[0, 1, 2, 3, 4].map(sIdx => `
         <td>
-          <input type="number" placeholder="FPS" value="${row.shots[sIdx] || ''}" min="50" max="700" step="0.1"
+          <input type="number" inputmode="decimal" placeholder="FPS" value="${row.shots[sIdx] || ''}" min="50" max="700" step="0.1"
             onchange="updateStage2Shot(${idx}, ${sIdx}, this.value)">
         </td>
       `).join("")}
@@ -341,7 +364,7 @@ function renderTableStage2() {
       </td>
       <td style="text-align:center;">
         <button class="btn-delete-row" title="Excluir Linha" onclick="deleteRowStage2(${idx})">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </td>
     `;
@@ -393,7 +416,7 @@ function renderTableStage3() {
 
     tr.innerHTML = `
       <td>
-        <input type="number" value="${row.dwell}" min="1" max="50" step="1" 
+        <input type="number" inputmode="numeric" value="${row.dwell}" min="1" max="50" step="1" 
           onchange="updateStage3Row(${idx}, 'dwell', this.value)">
       </td>
       <td>
@@ -413,7 +436,7 @@ function renderTableStage3() {
       </td>
       <td style="text-align:center;">
         <button class="btn-delete-row" title="Excluir Linha" onclick="deleteRowStage3(${idx})">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </td>
     `;
@@ -460,19 +483,19 @@ function renderTableStage4() {
 
     tr.innerHTML = `
       <td>
-        <input type="number" value="${row.pause}" min="1" max="25" step="1" 
+        <input type="number" inputmode="numeric" value="${row.pause}" min="1" max="25" step="1" 
           onchange="updateStage4Row(${idx}, 'pause', this.value)">
       </td>
       <td>
-        <input type="number" placeholder="FPS" value="${row.shot1 || ''}" 
+        <input type="number" inputmode="decimal" placeholder="FPS" value="${row.shot1 || ''}" 
           onchange="updateStage4Row(${idx}, 'shot1', this.value)">
       </td>
       <td>
-        <input type="number" placeholder="FPS" value="${row.shot3 || ''}" 
+        <input type="number" inputmode="decimal" placeholder="FPS" value="${row.shot3 || ''}" 
           onchange="updateStage4Row(${idx}, 'shot3', this.value)">
       </td>
       <td>
-        <input type="number" placeholder="FPS" value="${row.shot5 || ''}" 
+        <input type="number" inputmode="decimal" placeholder="FPS" value="${row.shot5 || ''}" 
           onchange="updateStage4Row(${idx}, 'shot5', this.value)">
       </td>
       <td>
@@ -489,7 +512,7 @@ function renderTableStage4() {
       </td>
       <td style="text-align:center;">
         <button class="btn-delete-row" title="Excluir Linha" onclick="deleteRowStage4(${idx})">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </td>
     `;
